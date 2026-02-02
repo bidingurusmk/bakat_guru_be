@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SEKOLAH
+  GURU
+}
+
+model users {
+  id        Int       @id @default(autoincrement())
+  uuid      String    @unique @default(uuid())
+  nama      String    @default("")
+  username  String    @default("")
+  password  String    @default("")
+  role      UserRole  @default(ADMIN)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  instansi  instansi?
+  guru      guru?
+}
+
+model instansi {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  nama      String   @default("")
+  alamat    String   @default("") @db.Text
+  user_id   String   @unique @default("")
+  user      users?   @relation(fields: [user_id], references: [uuid])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guru      guru[]
+}
+
+model guru {
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  nama         String   @default("")
+  telepon      String   @default("")
+  tgl_lahir    String   @default("")
+  social_media String   @default("") @db.Text
+  alamat       String   @default("") @db.Text
+  user_id      String   @unique @default("")
+  instansi_id  String   @default("")
+  user         users?   @relation(fields: [user_id], references: [uuid])
+  instansi     instansi @relation(fields: [instansi_id], references: [uuid])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  talent       talent[]
+}
+
+model kategori {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  nama      String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  talent    talent[]
+}
+
+enum TALENT_STATUS {
+  VERIFIED
+  PENDING
+  DECLINE
+}
+
+model talent {
+  id          Int           @id @default(autoincrement())
+  uuid        String        @unique @default(uuid())
+  id_guru     String        @default("")
+  id_kategori String        @default("")
+  link        String        @default("") @db.Text
+  deskripsi   String        @default("") @db.LongText
+  verified    TALENT_STATUS @default(PENDING)
+  kategori    kategori      @relation(fields: [id_kategori], references: [uuid])
+  guru        guru          @relation(fields: [id_guru], references: [uuid])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
